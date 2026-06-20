@@ -36,6 +36,15 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_origins=[
+        "https://swasthsetu.in",
+        "https://www.swasthsetu.in",
+        "https://swasthsethu.in",
+        "https://www.swasthsethu.in",
+        "https://swasth-setu.onrender.com",
+        "http://localhost:5173",
+        "http://localhost:5174",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

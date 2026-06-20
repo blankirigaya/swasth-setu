@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useTheme } from '../../context/ThemeContext.jsx'
 import THOLayout from '../../components/tho/THOSidebar'
-import { apiFetch, API } from './THOShared'
+import { apiFetch } from './THOShared'
 import { GUEST_TRIAGE_RECORDS, GUEST_ASHA_WORKERS } from '../../lib/guestDemoData'
 
 const BarChartIcon = () => (
@@ -55,8 +55,8 @@ export default function THOAnalyticsPage() {
         }
         const headers = { 'Authorization': `Bearer ${token}` }
         const [usersRes, triageRes] = await Promise.all([
-          apiFetch(`${API}/users/asha`, { headers }),
-          apiFetch(`${API}/triage_records/`, { headers })
+          apiFetch('/users/asha', { headers }),
+          apiFetch('/triage_records/', { headers })
         ])
         if (usersRes.ok) setAshaWorkers(await usersRes.json())
         if (triageRes.ok) setTriageRecords(await triageRes.json())

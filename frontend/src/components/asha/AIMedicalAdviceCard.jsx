@@ -22,8 +22,7 @@ export default function AIMedicalAdviceCard({
 
     try {
       const token = localStorage.getItem('access_token')
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
-      const response = await apiFetch(`${apiUrl}/triage_records/ai-suggestion`, {
+      const response = await apiFetch('/triage_records/ai-suggestion', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

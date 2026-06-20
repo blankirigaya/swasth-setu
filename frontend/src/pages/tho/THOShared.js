@@ -1,5 +1,4 @@
-export { apiFetch as apiFetch } from '../../lib/api'
-export const API = 'https://swasthya-setu-full.onrender.com/api/v1'
+export { apiFetch } from '../../lib/api'
 
 export const DISTRICT_CENTERS = {
   'Sangli': [17.0000, 74.5800],

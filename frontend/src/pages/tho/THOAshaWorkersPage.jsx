@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useTheme } from '../../context/ThemeContext.jsx'
 import THOLayout from '../../components/tho/THOSidebar'
 import PatientRecordModal from '../../components/shared/PatientRecordModal'
-import { apiFetch, API } from './THOShared'
+import { apiFetch } from './THOShared'
 import { GUEST_TRIAGE_RECORDS, GUEST_ASHA_WORKERS } from '../../lib/guestDemoData'
 
 const UsersIcon = () => (
@@ -48,12 +48,12 @@ export default function THOAshaWorkersPage() {
         const headers = { 'Authorization': `Bearer ${token}` }
         
         // Fetch ASHA workers
-        const usersRes = await apiFetch(`${API}/users/asha`, { headers })
+        const usersRes = await apiFetch('/users/asha', { headers })
         const usersData = usersRes.ok ? await usersRes.json() : []
         setAshaWorkers(usersData)
 
         // Fetch triage records to map to ASHAs
-        const triageRes = await apiFetch(`${API}/triage_records/`, { headers })
+        const triageRes = await apiFetch('/triage_records/', { headers })
         const triageData = triageRes.ok ? await triageRes.json() : []
         setTriageRecords(triageData)
 

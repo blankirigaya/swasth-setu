@@ -198,7 +198,7 @@ export default function ASHADashboardPage() {
         return
       }
 
-      const res = await apiFetch('https://swasthya-setu-full.onrender.com/api/v1/triage_records/', { headers: { Authorization: `Bearer ${token}` } })
+      const res = await apiFetch('/triage_records/', { headers: { Authorization: `Bearer ${token}` } })
       let rows = res.ok ? await res.json() : []
       rows = rows || []
 

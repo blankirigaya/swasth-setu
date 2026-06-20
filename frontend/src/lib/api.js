@@ -1,5 +1,8 @@
-// Centralized API base URL — set VITE_API_URL in .env to override
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://swasthya-setu-full.onrender.com/api/v1'
+// Centralized API base URL - set VITE_API_URL to the backend root or /api/v1 URL.
+const API_ROOT_URL = (import.meta.env.VITE_API_URL || 'https://swasth-setu.onrender.com').replace(/\/$/, '')
+export const API_BASE_URL = API_ROOT_URL.endsWith('/api/v1') ? API_ROOT_URL : `${API_ROOT_URL}/api/v1`
+
+console.log('API Base URL:', API_BASE_URL)
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 

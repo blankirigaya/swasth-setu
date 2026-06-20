@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { apiFetch, API_BASE_URL } from '../lib/api'
+import { apiFetch } from '../lib/api'
 
 const AuthContext = createContext(null)
 
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = async (employee_id, password, role) => {
-    const response = await apiFetch(`${API_BASE_URL}/auth/login`, {
+    const response = await apiFetch('/auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

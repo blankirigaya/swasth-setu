@@ -66,7 +66,7 @@ export function ReviewModal({ role, onSkip, onSubmit }) {
     
     // Attempt database save
     try {
-      await apiFetch('https://swasthya-setu-full.onrender.com/api/v1/reviews/', {
+      await apiFetch('/reviews/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(review)
@@ -302,7 +302,7 @@ export function ReviewSection({ role, isDark }) {
     }
     
     try {
-      await apiFetch('https://swasthya-setu-full.onrender.com/api/v1/reviews/', {
+      await apiFetch('/reviews/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(review)
