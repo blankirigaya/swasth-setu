@@ -161,12 +161,18 @@ export default function ChatPage() {
     setMessages(updatedMessages)
     setLoading(true)
     try {
-      const client = openai()
-      if (!client) {
+      console.log("Analysis starting")
+      const aiClient = openai()
+      console.log("AI client:", aiClient)
+      console.log("OpenAI object:", openai)
+      if (!aiClient) {
         throw new Error('OpenAI not configured. Please set VITE_OPENAI_KEY environment variable.')
       }
+      if (!aiClient.chat?.completions?.create) {
+        throw new Error('OpenAI chat completions API is unavailable.')
+      }
       const systemPrompt = getChatSystemPrompt(patientData, triageResult)
-      const response = await client.chat.completions.create({
+      const response = await aiClient.chat.completions.create({
         model: 'gpt-4o',
         messages: [{ role: 'system', content: systemPrompt }, ...updatedMessages.map(m => ({ role: m.role, content: m.content }))],
         temperature: 0.4,
@@ -197,9 +203,15 @@ export default function ChatPage() {
     setLoading(true)
 
     try {
-      const client = openai()
-      if (!client) {
+      console.log("Analysis starting")
+      const aiClient = openai()
+      console.log("AI client:", aiClient)
+      console.log("OpenAI object:", openai)
+      if (!aiClient) {
         throw new Error('OpenAI not configured. Please set VITE_OPENAI_KEY environment variable.')
+      }
+      if (!aiClient.chat?.completions?.create) {
+        throw new Error('OpenAI chat completions API is unavailable.')
       }
       const systemPrompt = getChatSystemPrompt(patientData, triageResult)
 
@@ -208,7 +220,7 @@ export default function ChatPage() {
         ...updatedMessages.map((m) => ({ role: m.role, content: m.content })),
       ]
 
-      const response = await client.chat.completions.create({
+      const response = await aiClient.chat.completions.create({
         model: 'gpt-4o',
         messages: apiMessages,
         temperature: 0.4,

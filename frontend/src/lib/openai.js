@@ -76,13 +76,20 @@ Answer questions from the ASHA worker about this patient. Keep answers simple, p
 }
 
 export async function translateToEnglish(text) {
-  const client = getOpenAIClient()
-  if (!client) {
+  console.log("Analysis starting")
+  const aiClient = getOpenAIClient()
+  console.log("AI client:", aiClient)
+  console.log("OpenAI object:", openai)
+  if (!aiClient) {
     console.error('OpenAI client not initialized. API key missing.')
     return text // Return original text if OpenAI is not available
   }
+  if (!aiClient.chat?.completions?.create) {
+    console.error('OpenAI chat completions API is unavailable.', aiClient)
+    return text
+  }
   
-  const response = await client.chat.completions.create({
+  const response = await aiClient.chat.completions.create({
     model: 'gpt-4o',
     temperature: 0.2,
     messages: [

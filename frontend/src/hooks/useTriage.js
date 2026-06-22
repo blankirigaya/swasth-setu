@@ -2,6 +2,19 @@ import { useState, useCallback } from 'react'
 import { openai, getTriageSystemPrompt } from '../lib/openai'
 import { getHFTriage, getWHOTriage } from '../lib/triageHF'
 
+function buildRuleBasedResult(symptomText) {
+  const who = getWHOTriage(symptomText)
+  return {
+    symptoms: symptomText
+      .split(/[,\n]/)
+      .map((symptom) => symptom.trim())
+      .filter(Boolean),
+    severity: who.label,
+    sickle_cell_risk: false,
+    brief: `Rule-based triage marked this case as ${who.label}.`,
+  }
+}
+
 export function useTriage() {
   const [result, setResult] = useState(null)
   const [hfResult, setHfResult] = useState(null)
@@ -33,56 +46,66 @@ export function useTriage() {
     setResult(null)
     setHfResult(null)
 
-    // Fire OpenAI (primary) and HF (secondary suggestion) in parallel
-    const [openAISettled, hfSettled] = await Promise.allSettled([
-      openai.chat.completions.create({
-        model: 'gpt-4o',
-        messages: [
-          { role: 'system', content: getTriageSystemPrompt(district) },
-          { role: 'user',   content: `Patient symptoms: ${symptomText}` },
-        ],
-        temperature: 0.2,
-        max_tokens: 300,
-      }),
-      getHFTriage(symptomText),
-    ])
-
-    // ── Process OpenAI (primary) ──────────────────────────────────────────────
-    let parsed = null
-    if (openAISettled.status === 'fulfilled') {
-      try {
-        const raw = openAISettled.value.choices[0]?.message?.content?.trim()
-        if (!raw) throw new Error('Empty response from AI model.')
-        const cleaned = raw.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '')
-        parsed = JSON.parse(cleaned)
-        if (
-          !parsed.severity ||
-          !Array.isArray(parsed.symptoms) ||
-          typeof parsed.sickle_cell_risk !== 'boolean' ||
-          !parsed.brief
-        ) {
-          throw new Error('Unexpected response format from AI model.')
-        }
-        setResult(parsed)
-      } catch (err) {
-        setError(err?.message || 'Failed to analyze symptoms. Please try again.')
-        setLoading(false)
-        return null
+    try {
+      console.log("Analysis starting")
+      const aiClient = openai()
+      console.log("AI client:", aiClient)
+      console.log("OpenAI object:", openai)
+      const canUseOpenAI = Boolean(aiClient?.chat?.completions?.create)
+      if (aiClient && !canUseOpenAI) {
+        console.error('OpenAI chat completions API is unavailable.', aiClient)
       }
-    } else {
-      setError(openAISettled.reason?.message || 'Failed to analyze symptoms. Please try again.')
-      setLoading(false)
+
+      // Fire OpenAI (primary, when configured) and HF (secondary suggestion) in parallel.
+      const [openAISettled, hfSettled] = await Promise.allSettled([
+        canUseOpenAI
+          ? aiClient.chat.completions.create({
+              model: 'gpt-4o',
+              messages: [
+                { role: 'system', content: getTriageSystemPrompt(district) },
+                { role: 'user', content: `Patient symptoms: ${symptomText}` },
+              ],
+              temperature: 0.2,
+              max_tokens: 300,
+            })
+          : Promise.resolve(null),
+        getHFTriage(symptomText),
+      ])
+
+      // HF wins if it responded; otherwise fall back to WHO keyword rules.
+      const hfRaw = hfSettled.status === 'fulfilled' ? hfSettled.value : null
+      setHfResult(hfRaw || getWHOTriage(symptomText))
+
+      if (!canUseOpenAI) {
+        const fallback = buildRuleBasedResult(symptomText)
+        setResult(fallback)
+        return fallback
+      }
+
+      if (openAISettled.status !== 'fulfilled') {
+        throw new Error(openAISettled.reason?.message || 'Failed to analyze symptoms. Please try again.')
+      }
+
+      const raw = openAISettled.value.choices[0]?.message?.content?.trim()
+      if (!raw) throw new Error('Empty response from AI model.')
+      const cleaned = raw.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '')
+      const parsed = JSON.parse(cleaned)
+      if (
+        !parsed.severity ||
+        !Array.isArray(parsed.symptoms) ||
+        typeof parsed.sickle_cell_risk !== 'boolean' ||
+        !parsed.brief
+      ) {
+        throw new Error('Unexpected response format from AI model.')
+      }
+      setResult(parsed)
+      return parsed
+    } catch (err) {
+      setError(err?.message || 'Failed to analyze symptoms. Please try again.')
       return null
+    } finally {
+      setLoading(false)
     }
-
-    // ── Process HF (secondary suggestion) ────────────────────────────────────
-    // HF wins if it responded; otherwise fall back to WHO keyword rules
-    const hfRaw = hfSettled.status === 'fulfilled' ? hfSettled.value : null
-    const suggestion = hfRaw || getWHOTriage(symptomText)
-    setHfResult(suggestion)
-
-    setLoading(false)
-    return parsed
   }, [])
 
   return { result, hfResult, loading, error, runTriage }

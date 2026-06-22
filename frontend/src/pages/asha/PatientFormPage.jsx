@@ -179,11 +179,17 @@ export default function PatientFormPage() {
   async function fetchPrecautions(triaged, district) {
     setPrecautionLoading(true)
     try {
-      const client = openai()
-      if (!client) {
+      console.log("Analysis starting")
+      const aiClient = openai()
+      console.log("AI client:", aiClient)
+      console.log("OpenAI object:", openai)
+      if (!aiClient) {
         throw new Error('OpenAI not configured. Please set VITE_OPENAI_KEY environment variable.')
       }
-      const resp = await client.chat.completions.create({
+      if (!aiClient.chat?.completions?.create) {
+        throw new Error('OpenAI chat completions API is unavailable.')
+      }
+      const resp = await aiClient.chat.completions.create({
         model: 'gpt-4o',
         messages: [
           {
