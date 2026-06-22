@@ -1,18 +1,35 @@
-import OpenAI from 'openai'
+import { apiFetch } from './api'
 
 let openai = null
 
+async function createChatCompletion(payload) {
+  const token = localStorage.getItem('access_token')
+  const response = await apiFetch('/triage_records/openai-chat', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(err.detail || 'OpenAI request failed')
+  }
+
+  return response.json()
+}
+
 function getOpenAIClient() {
   if (!openai) {
-    const apiKey = import.meta.env.VITE_OPENAI_KEY
-    if (!apiKey) {
-      console.warn('VITE_OPENAI_KEY is not set. OpenAI features will not work.')
-      return null
+    openai = {
+      chat: {
+        completions: {
+          create: createChatCompletion,
+        },
+      },
     }
-    openai = new OpenAI({
-      apiKey: apiKey,
-      dangerouslyAllowBrowser: true,
-    })
   }
   return openai
 }
@@ -81,7 +98,7 @@ export async function translateToEnglish(text) {
   console.log("AI client:", aiClient)
   console.log("OpenAI object:", openai)
   if (!aiClient) {
-    console.error('OpenAI client not initialized. API key missing.')
+    console.error('OpenAI client not initialized.')
     return text // Return original text if OpenAI is not available
   }
   if (!aiClient.chat?.completions?.create) {

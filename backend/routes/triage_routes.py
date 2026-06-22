@@ -204,6 +204,37 @@ Suggestions:"""
         raise HTTPException(status_code=500, detail=f"AI Suggestion failed: {str(e)}")
 
 
+@router.post("/openai-chat")
+async def openai_chat_completion(
+    request: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    openai_api_key = os.getenv("OPENAI_KEY")
+    if not openai_api_key:
+        raise HTTPException(status_code=503, detail="AI service not configured (missing OPENAI_KEY)")
+
+    messages = request.get("messages")
+    if not isinstance(messages, list) or not messages:
+        raise HTTPException(status_code=400, detail="messages are required")
+
+    try:
+        client = OpenAI(api_key=openai_api_key)
+        kwargs = {
+            "model": request.get("model", "gpt-4o"),
+            "messages": messages,
+        }
+
+        for key in ("temperature", "max_tokens", "response_format"):
+            if key in request:
+                kwargs[key] = request[key]
+
+        response = client.chat.completions.create(**kwargs)
+        return response.model_dump()
+    except Exception as e:
+        logger.error(f"OpenAI chat completion error: {e}")
+        raise HTTPException(status_code=500, detail=f"OpenAI chat completion failed: {str(e)}")
+
+
 @router.post("/voice-triage")
 async def voice_triage(
     audio: UploadFile = File(...),

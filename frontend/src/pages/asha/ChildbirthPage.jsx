@@ -99,7 +99,7 @@ export default function ChildbirthPage() {
       console.log("AI client:", aiClient)
       console.log("OpenAI object:", openai)
       if (!aiClient) {
-        throw new Error('OpenAI not configured. Please set VITE_OPENAI_KEY environment variable.')
+        throw new Error('OpenAI not configured on the backend. Please set OPENAI_KEY.')
       }
       if (!aiClient.chat?.completions?.create) {
         throw new Error('OpenAI chat completions API is unavailable.')
