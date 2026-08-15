@@ -70,39 +70,6 @@ async def startup():
     logger.info("Backend startup - initializing database metadata")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        
-        # Simple manual migration for 'tehsil' columns
-        # Wrap in try/except because 'ADD COLUMN' will fail if it already exists
-        logger.info("Checking for database migrations...")
-        try:
-            await conn.execute(text("ALTER TABLE patients ADD COLUMN tehsil VARCHAR"))
-            logger.info("Added 'tehsil' column to patients table")
-        except Exception as e:
-            if "duplicate column name" in str(e).lower() or "already exists" in str(e).lower():
-                logger.info("Column 'tehsil' already exists in patients table")
-            else:
-                logger.warning(f"Note: patients table migration check: {e}")
-
-        try:
-            await conn.execute(text("ALTER TABLE triage_records ADD COLUMN tehsil VARCHAR"))
-            logger.info("Added 'tehsil' column to triage_records table")
-        except Exception as e:
-            if "duplicate column name" in str(e).lower() or "already exists" in str(e).lower():
-                logger.info("Column 'tehsil' already exists in triage_records table")
-            else:
-                logger.warning(f"Note: triage_records table migration check: {e}")
-
-        # Reviews table migrations
-        try:
-            await conn.execute(text("ALTER TABLE reviews ADD COLUMN userName VARCHAR"))
-            await conn.execute(text("ALTER TABLE reviews ADD COLUMN designation VARCHAR"))
-            await conn.execute(text("ALTER TABLE reviews ADD COLUMN location VARCHAR"))
-            logger.info("Added missing columns to reviews table")
-        except Exception as e:
-            if "duplicate column name" in str(e).lower() or "already exists" in str(e).lower():
-                logger.info("Columns already exist in reviews table")
-            else:
-                logger.info(f"Reviews table migration check: {e}")
 
     async with AsyncSessionLocal() as session:
         # Check if reviews table is empty
