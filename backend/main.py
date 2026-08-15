@@ -64,6 +64,7 @@ from sqlalchemy.future import select
 from sqlalchemy import text
 from models import User
 from auth import get_password_hash
+from seed_users import seed_demo_users
 
 @app.on_event("startup")
 async def startup():
@@ -72,6 +73,12 @@ async def startup():
         await conn.run_sync(Base.metadata.create_all)
 
     async with AsyncSessionLocal() as session:
+        try:
+            seeded_users = await seed_demo_users(session)
+            logger.info(f"Seeded demo users: {', '.join(seeded_users)}")
+        except Exception as e:
+            logger.error(f"Failed to seed demo users: {e}")
+
         # Check if reviews table is empty
         try:
             from models import Review
